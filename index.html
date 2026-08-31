@@ -1,0 +1,5287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>AI-Assisted UAT for UX/UI Designers</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  />
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              "Inter",
+              "system-ui",
+              "sans-serif"
+            ],
+          },
+
+          colors: {
+            haseGreen: "#34A344",
+            digitalGreen: "#008945",
+            darkGreen01: "#298236",
+            darkGreen: "#0D6C28",
+            teal: "#055541",
+
+            black: "#000000",
+            grey02: "#666666",
+            grey03: "#808080",
+            divider: "#E5E5E5",
+            white: "#FFFFFF",
+
+            grey13: "#F8F8F1",
+
+            danger: "#CC0000",
+            warning: "#FFDD2F",
+            success: "#34A344",
+            neutral: "#808080",
+
+            ink: "#000000",
+            paper: "#FFFFFF",
+            surface: "#F8F8F1",
+            muted: "#666666",
+            line: "#E5E5E5",
+
+            ai: "#008945",
+            aiSoft: "#F4FAF5",
+
+            human: "#055541",
+          },
+
+          boxShadow: {
+            soft:
+              "0 8px 24px rgba(0,0,0,0.05)",
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #FFFFFF;
+      color: #000000;
+
+      font-family:
+        Inter,
+        system-ui,
+        sans-serif;
+    }
+
+    .slide {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      background: #FFFFFF;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .fade-in {
+      animation:
+        fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dot-grid {
+      background-color: #FFFFFF;
+
+      background-image:
+        radial-gradient(
+          #E5E5E5 1px,
+          transparent 1px
+        );
+
+      background-size:
+        22px 22px;
+    }
+
+    .deck-header {
+      background:
+        rgba(255,255,255,.96);
+
+      backdrop-filter:
+        blur(12px);
+
+      border-bottom:
+        1px solid #E5E5E5;
+    }
+
+    .prompt-box {
+      position: relative;
+
+      background: #000000;
+      color: #FFFFFF;
+
+      border-radius: 24px;
+      padding: 26px;
+    }
+
+    .prompt-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      margin-bottom: 16px;
+
+      color: #34A344;
+
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .prompt-label::before {
+      content: "";
+
+      width: 7px;
+      height: 7px;
+
+      border-radius: 999px;
+
+      background: #34A344;
+    }
+
+    .prompt-meta {
+      margin-left: auto;
+
+      color:
+        rgba(255,255,255,.55);
+
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .prompt-copy {
+      color:
+        rgba(255,255,255,.88);
+
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .tool-shot {
+      min-height: 250px;
+      background: #FFFFFF;
+    }
+
+    .screenshot-placeholder {
+      border:
+        2px dashed #E5E5E5;
+
+      background: #F8F8F1;
+      color: #666666;
+    }
+
+    .jtbd-card {
+      display: flex;
+      flex-direction: column;
+
+      height: 100%;
+
+      background: #FFFFFF;
+
+      border:
+        1px solid #E5E5E5;
+
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .jtbd-result {
+      margin-top: auto;
+
+      background: #F8F8F1;
+
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kbd {
+      border:
+        1px solid #E5E5E5;
+
+      border-bottom-width: 2px;
+
+      border-radius: 6px;
+      padding: 2px 7px;
+
+      background: #FFFFFF;
+      color: #666666;
+
+      font-size: 11px;
+    }
+  </style>
+</head>
+
+
+<body>
+
+  <!-- TOP GREEN STRIP -->
+
+  <div
+    class="
+      fixed top-0 left-0 right-0
+      h-[6px]
+      bg-haseGreen
+      z-[70]
+    "
+  ></div>
+
+
+  <!-- GLOBAL HEADER -->
+
+  <header
+    class="
+      deck-header
+      fixed
+      top-[6px]
+      left-0
+      right-0
+      z-[60]
+      px-7
+      md:px-12
+      h-[66px]
+    "
+  >
+
+    <div
+      class="
+        h-full
+        flex
+        items-center
+        justify-between
+      "
+    >
+
+      <span
+        class="
+          text-sm
+          font-semibold
+        "
+      >
+        AI-Assisted Designer UAT
+      </span>
+
+
+      <span
+        id="slideCounter"
+        class="
+          text-xs
+          text-muted
+        "
+      >
+        01 / 18
+      </span>
+
+    </div>
+
+  </header>
+
+
+  <!-- =====================================================
+       COVER
+  ====================================================== -->
+
+  <section
+    class="
+      slide active fade-in
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div
+      class="
+        max-w-7xl
+        mx-auto
+        w-full
+        flex
+        flex-col
+        justify-center
+      "
+    >
+
+      <div
+        class="
+          inline-flex
+          items-center
+          gap-2
+          mb-8
+        "
+      >
+
+        <span
+          class="
+            w-2 h-2
+            rounded-full
+            bg-digitalGreen
+          "
+        ></span>
+
+        <span
+          class="
+            uppercase
+            tracking-[0.16em]
+            text-xs
+            font-semibold
+            text-muted
+          "
+        >
+          Step-by-step Guide for AI Beginner Designers
+        </span>
+
+      </div>
+
+
+      <h1
+        class="
+          text-5xl
+          md:text-7xl
+          font-semibold
+          tracking-[-0.045em]
+          leading-[1.04]
+          max-w-5xl
+        "
+      >
+
+        AI-Assisted UAT
+
+        <span class="text-muted">
+          for UX/UI Designers
+        </span>
+
+      </h1>
+
+
+      <p
+        class="
+          mt-8
+          text-xl
+          md:text-2xl
+          text-muted
+          max-w-4xl
+          leading-relaxed
+        "
+      >
+
+        由 UAT Pain Point 出發，
+        將 Designer 嘅工作需要轉成 Prompt，
+        再一步一步使用 AI 協助完成
+        UAT / Design QA 工作。
+
+      </p>
+
+
+      <div
+        class="
+          mt-12
+          flex
+          flex-wrap
+          gap-3
+          items-center
+          text-sm
+        "
+      >
+
+        <span
+          class="
+            px-4 py-3
+            rounded-full
+            border border-line
+          "
+        >
+          UAT Pain Point
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-full
+            border border-line
+          "
+        >
+          Designer JTBD
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-full
+            bg-aiSoft
+            border border-ai/20
+            text-ai
+            font-medium
+          "
+        >
+          寫 Prompt
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-full
+            border border-line
+          "
+        >
+          AI 協助
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-full
+            bg-teal
+            text-white
+            font-medium
+          "
+        >
+          Designer 判斷
+        </span>
+
+      </div>
+
+
+      <div
+        class="
+          mt-14
+          max-w-4xl
+          border-t
+          border-divider
+          pt-6
+          text-sm
+          text-muted
+        "
+      >
+
+        <strong class="text-black">
+          Project Goal：
+        </strong>
+
+        用 AI 減少 Search、Compare、
+        整理 Context、Documentation
+        同 Retest Recall 等重複工作，
+        令 Designer 可以將更多時間放喺
+        Review、UX Judgement、
+        Prioritisation 同 Decision-making。
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 01 — UAT PAIN POINTS
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        01 · UAT Pain Points
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+          tracking-[-0.03em]
+        "
+      >
+        Designer 做 UAT 時，
+        時間主要花咗去邊？
+      </h2>
+
+
+      <p
+        class="
+          mt-4
+          text-lg
+          text-muted
+          max-w-4xl
+        "
+      >
+
+        問題唔係 Designer 唔識做 UAT，
+        而係好多時間花咗喺重複 Search、
+        Compare、整理 Context、寫 Defect
+        同 Retest Recall。
+
+      </p>
+
+
+      <div
+        class="
+          mt-9
+          grid
+          md:grid-cols-2
+          gap-4
+        "
+      >
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <span class="text-ai text-sm font-semibold">
+            01
+          </span>
+
+          <h3 class="mt-2 font-semibold text-lg">
+            Approved Context 分散
+          </h3>
+
+          <p class="mt-2 text-sm text-muted">
+
+            Product / Feature Requirement、
+            Acceptance Criteria｜驗收準則、
+            Figma、Design System
+            同之前嘅 Design Decision
+            分散喺唔同地方。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <span class="text-ai text-sm font-semibold">
+            02
+          </span>
+
+          <h3 class="mt-2 font-semibold text-lg">
+            手動比較 Approved Design 同 Testing Build
+          </h3>
+
+          <p class="mt-2 text-sm text-muted">
+
+            Designer 要不斷喺 Approved Figma、
+            Testing Environment、不同 Screen
+            同 State 之間切換。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <span class="text-ai text-sm font-semibold">
+            03
+          </span>
+
+          <h3 class="mt-2 font-semibold text-lg">
+            細微 Implementation Difference 容易漏
+          </h3>
+
+          <p class="mt-2 text-sm text-muted">
+
+            Spacing、Typography、
+            Wrong Component、Missing State、
+            Wrong Copy、Responsive Difference
+            都可能容易忽略。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <span class="text-ai text-sm font-semibold">
+            04
+          </span>
+
+          <h3 class="mt-2 font-semibold text-lg">
+            重複整理 Defect Documentation
+          </h3>
+
+          <p class="mt-2 text-sm text-muted">
+
+            Screenshot → Expected Result →
+            Actual Result → Evidence →
+            Approved Figma Reference → Jira，
+            每個 Issue 都要重新整理。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <span class="text-ai text-sm font-semibold">
+            05
+          </span>
+
+          <h3 class="mt-2 font-semibold text-lg">
+            Retest 時要重新搵返 Context
+          </h3>
+
+          <p class="mt-2 text-sm text-muted">
+
+            幾日後再 Retest，
+            要重新搵 Original Defect、
+            Expected Result、Approved Figma
+            同 Acceptance Criteria｜驗收準則。
+
+          </p>
+
+        </div>
+
+
+        <div
+          class="
+            bg-aiSoft
+            border border-ai/20
+            rounded-2xl
+            p-5
+          "
+        >
+
+          <span class="text-ai text-sm font-semibold">
+            AI Assistance Opportunity
+          </span>
+
+          <p class="mt-3 font-medium">
+
+            Retrieve → Organise → Compare →
+            Detect → Draft → Recall → Summarise
+
+          </p>
+
+          <p class="mt-2 text-sm text-muted">
+
+            AI 目的係減少 Busywork，
+            唔係取代 Designer Judgement。
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 02 — JTBD
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-14
+      pt-28 pb-16
+    "
+  >
+
+    <div
+      class="
+        max-w-[1500px]
+        mx-auto
+        w-full
+      "
+    >
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        02 · UAT Pain Point → Designer JTBD
+      </p>
+
+
+      <h2
+        class="
+          mt-3
+          text-3xl
+          md:text-4xl
+          font-semibold
+        "
+      >
+
+        寫 Prompt 之前，
+        先定義「我要完成咩 Job，
+        同做到咩 Result 先算完成」
+
+      </h2>
+
+
+      <div
+        class="
+          mt-6
+          grid
+          grid-cols-3
+          gap-4
+        "
+      >
+
+        <!-- JTBD 01 -->
+
+        <div class="jtbd-card">
+
+          <span class="text-xs text-muted font-medium">
+            JTBD 01
+          </span>
+
+          <h3 class="mt-2 text-lg font-semibold">
+            知道今次要檢查啲咩
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            「今次邊幾個 Screen 要 Test？
+            每個 Screen 原本應該 Build 成點？」
+
+          </p>
+
+          <div class="mt-3 border-t border-line pt-3">
+
+            <p class="text-[11px] font-semibold text-muted">
+              要檢查
+            </p>
+
+            <p class="mt-1 text-xs leading-5">
+
+              Product / Feature Requirement、
+              Acceptance Criteria｜驗收準則、
+              Approved Figma、Design System、
+              Testing Scope、State
+              同 Responsive Behaviour。
+
+            </p>
+
+          </div>
+
+          <div class="jtbd-result mt-3">
+
+            <p class="text-[11px] text-muted">
+              完成後 Result
+            </p>
+
+            <p class="mt-1 text-xs font-semibold">
+              Screen-by-Screen Design QA Checklist
+            </p>
+
+          </div>
+
+          <p class="mt-3 text-[11px] text-ai font-semibold">
+            AI：Retrieve → Organise
+          </p>
+
+        </div>
+
+
+        <!-- JTBD 02 -->
+
+        <div class="jtbd-card">
+
+          <span class="text-xs text-muted font-medium">
+            JTBD 02
+          </span>
+
+          <h3 class="mt-2 text-lg font-semibold">
+            比較 Testing Build 同 Approved Design
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            「實際 Build 同 Approved Figma
+            有邊啲可以觀察到嘅 Difference？」
+
+          </p>
+
+          <div class="mt-3 border-t border-line pt-3">
+
+            <p class="text-[11px] font-semibold text-muted">
+              要檢查
+            </p>
+
+            <p class="mt-1 text-xs leading-5">
+
+              Layout、Spacing、Typography、
+              Colour、Component、Content、
+              Interaction、State、
+              Responsive Behaviour
+              同 Design System Compliance。
+
+            </p>
+
+          </div>
+
+          <div class="jtbd-result mt-3">
+
+            <p class="text-[11px] text-muted">
+              完成後 Result
+            </p>
+
+            <p class="mt-1 text-xs font-semibold">
+              Potential Difference List
+            </p>
+
+          </div>
+
+          <p class="mt-3 text-[11px] text-ai font-semibold">
+            AI：Compare → Detect → Highlight
+          </p>
+
+        </div>
+
+
+        <!-- JTBD 03 -->
+
+        <div class="jtbd-card">
+
+          <span class="text-xs text-muted font-medium">
+            JTBD 03
+          </span>
+
+          <h3 class="mt-2 text-lg font-semibold">
+            判斷 Difference 係咪真正 Implementation Issue
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            「係真正問題、Approved Change，
+            定 AI False Positive？」
+
+          </p>
+
+          <div class="mt-3 border-t border-line pt-3">
+
+            <p class="text-[11px] font-semibold text-muted">
+              要對照
+            </p>
+
+            <p class="mt-1 text-xs leading-5">
+
+              Approved Figma、
+              Acceptance Criteria｜驗收準則、
+              Design System Rule、
+              Approved Decision、
+              Expected Behaviour
+              同 UX Impact。
+
+            </p>
+
+          </div>
+
+          <div class="jtbd-result mt-3">
+
+            <p class="text-[11px] text-muted">
+              完成後 Result
+            </p>
+
+            <p class="mt-1 text-xs font-semibold">
+              Validated Design QA Finding
+            </p>
+
+          </div>
+
+          <p class="mt-3 text-[11px] text-ai font-semibold">
+            AI：Classify → Surface Evidence
+          </p>
+
+        </div>
+
+
+        <!-- JTBD 04 -->
+
+        <div class="jtbd-card">
+
+          <span class="text-xs text-muted font-medium">
+            JTBD 04
+          </span>
+
+          <h3 class="mt-2 text-lg font-semibold">
+            清楚記錄同溝通 Design QA Issue
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            「點樣令 Engineer 一睇就明
+            Expected Result 同 Actual Result？」
+
+          </p>
+
+          <div class="mt-3 border-t border-line pt-3">
+
+            <p class="text-[11px] font-semibold text-muted">
+              要準備
+            </p>
+
+            <p class="mt-1 text-xs leading-5">
+
+              Screen / Location、
+              Steps to Reproduce、
+              Expected Result、Actual Result、
+              Acceptance Criteria｜驗收準則、
+              Approved Figma Reference、
+              Evidence 同 UX Impact。
+
+            </p>
+
+          </div>
+
+          <div class="jtbd-result mt-3">
+
+            <p class="text-[11px] text-muted">
+              完成後 Result
+            </p>
+
+            <p class="mt-1 text-xs font-semibold">
+              Jira-ready Design QA Defect
+            </p>
+
+          </div>
+
+          <p class="mt-3 text-[11px] text-ai font-semibold">
+            AI：Organise → Draft → Format
+          </p>
+
+        </div>
+
+
+        <!-- JTBD 05 -->
+
+        <div class="jtbd-card">
+
+          <span class="text-xs text-muted font-medium">
+            JTBD 05
+          </span>
+
+          <h3 class="mt-2 text-lg font-semibold">
+            快速 Retest 已修正問題
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            「原本個問題修好未？
+            有冇部分未 Fix
+            或出現相關 Regression？」
+
+          </p>
+
+          <div class="mt-3 border-t border-line pt-3">
+
+            <p class="text-[11px] font-semibold text-muted">
+              要比較
+            </p>
+
+            <p class="mt-1 text-xs leading-5">
+
+              Original Defect、
+              Original Evidence、
+              Expected Result、
+              Approved Figma、
+              Acceptance Criteria｜驗收準則
+              同 Updated Build。
+
+            </p>
+
+          </div>
+
+          <div class="jtbd-result mt-3">
+
+            <p class="text-[11px] text-muted">
+              完成後 Result
+            </p>
+
+            <p class="mt-1 text-xs font-semibold">
+              Retest Result → Pass / Reopen
+            </p>
+
+          </div>
+
+          <p class="mt-3 text-[11px] text-ai font-semibold">
+            AI：Recall → Compare → Summarise
+          </p>
+
+        </div>
+
+
+        <!-- JTBD 06 -->
+
+        <div class="jtbd-card">
+
+          <span class="text-xs text-muted font-medium">
+            JTBD 06
+          </span>
+
+          <h3 class="mt-2 text-lg font-semibold">
+            作 Design QA 判斷同準備 Handoff
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            「仲有邊啲 Design Issue、
+            UX Risk 或 Decision
+            需要跟進？」
+
+          </p>
+
+          <div class="mt-3 border-t border-line pt-3">
+
+            <p class="text-[11px] font-semibold text-muted">
+              要 Review
+            </p>
+
+            <p class="mt-1 text-xs leading-5">
+
+              Passed、Reopened、Outstanding、
+              Approved Exceptions、
+              Known UX Risks
+              同 Stakeholder Decision。
+
+            </p>
+
+          </div>
+
+          <div class="jtbd-result mt-3">
+
+            <p class="text-[11px] text-muted">
+              完成後 Result
+            </p>
+
+            <p class="mt-1 text-xs font-semibold">
+              Design QA Summary + Next Action
+            </p>
+
+          </div>
+
+          <p class="mt-3 text-[11px] text-ai font-semibold">
+            AI：Summarise → Prepare Handoff
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 03 — SCREEN QA CONTEXT
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-14
+      pt-28 pb-16
+    "
+  >
+
+    <div
+      class="
+        max-w-[1500px]
+        mx-auto
+        w-full
+      "
+    >
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        03 · Give AI the Right Context
+      </p>
+
+
+      <h2
+        class="
+          mt-3
+          text-3xl
+          md:text-4xl
+          font-semibold
+        "
+      >
+        唔好只俾 AI 一個 Screen Name
+      </h2>
+
+
+      <p
+        class="
+          mt-3
+          text-base
+          text-muted
+          max-w-5xl
+        "
+      >
+
+        AI 要知道呢個 Screen
+        喺 Approved Journey 入面應該做咩、
+        User 點樣進入、預期做咩、
+        System 應該點回應，
+        同有咩 UI Standard 需要檢查。
+
+      </p>
+
+
+      <div
+        class="
+          mt-6
+          rounded-3xl
+          bg-aiSoft
+          border border-ai/20
+          p-6
+        "
+      >
+
+        <div class="flex items-center justify-between">
+
+          <div>
+
+            <p class="text-ai font-semibold text-lg">
+              Complete Screen QA Context
+            </p>
+
+            <p class="mt-1 text-sm text-muted">
+
+              以下資料應來自已經 Approved 嘅
+              UX/UI Design、
+              Product / Feature Requirement、
+              Acceptance Criteria｜驗收準則
+              同 Design System。
+
+            </p>
+
+          </div>
+
+
+          <span
+            class="
+              px-3 py-2
+              bg-white
+              rounded-full
+              text-xs
+              text-ai
+              font-semibold
+            "
+          >
+            INPUT TO AI
+          </span>
+
+        </div>
+
+
+        <div
+          class="
+            mt-5
+            grid
+            grid-cols-5
+            gap-3
+          "
+        >
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">01</p>
+            <p class="mt-1 text-sm font-semibold">Screen</p>
+            <p class="mt-2 text-[11px] text-muted">邊個 Screen？</p>
+            <p class="mt-1 text-xs">Card Details</p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">02</p>
+            <p class="mt-1 text-sm font-semibold">Purpose</p>
+            <p class="mt-2 text-[11px] text-muted">原本負責完成咩？</p>
+            <p class="mt-1 text-xs">了解 Credit Card Benefits</p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">03</p>
+            <p class="mt-1 text-sm font-semibold">Entry</p>
+            <p class="mt-2 text-[11px] text-muted">User 由邊度入？</p>
+            <p class="mt-1 text-xs">Card Overview</p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">04</p>
+            <p class="mt-1 text-sm font-semibold">
+              Expected User Action
+            </p>
+            <p class="mt-2 text-[11px] text-muted">
+              User 預期做咩？
+            </p>
+            <p class="mt-1 text-xs">
+              Read → Apply Now
+            </p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">05</p>
+            <p class="mt-1 text-sm font-semibold">
+              Expected System Behaviour
+            </p>
+            <p class="mt-2 text-[11px] text-muted">
+              System 應該點回應？
+            </p>
+            <p class="mt-1 text-xs">
+              Navigate → Eligibility
+            </p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">06</p>
+            <p class="mt-1 text-sm font-semibold">
+              Screen Connection
+            </p>
+            <p class="mt-2 text-[11px] text-muted">
+              Approved Flow 係點？
+            </p>
+            <p class="mt-1 text-xs">
+              Overview → Details → Eligibility
+            </p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">07</p>
+            <p class="mt-1 text-sm font-semibold">
+              UI / Component
+            </p>
+            <p class="mt-2 text-[11px] text-muted">
+              主要要 Check 咩？
+            </p>
+            <p class="mt-1 text-xs">
+              Hero · Benefit Card · CTA
+            </p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">08</p>
+            <p class="mt-1 text-sm font-semibold">
+              State
+            </p>
+            <p class="mt-2 text-[11px] text-muted">
+              有咩狀態需要 Test？
+            </p>
+            <p class="mt-1 text-xs">
+              Default · Pressed · Disabled
+            </p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">09</p>
+            <p class="mt-1 text-sm font-semibold">
+              Responsive Behaviour
+            </p>
+            <p class="mt-2 text-[11px] text-muted">
+              Mobile / Desktop 點變？
+            </p>
+            <p class="mt-1 text-xs">
+              Desktop → Mobile
+            </p>
+          </div>
+
+
+          <div class="bg-white rounded-2xl p-4">
+            <p class="text-[11px] text-muted">10</p>
+            <p class="mt-1 text-sm font-semibold">
+              Acceptance Criteria｜驗收準則
+            </p>
+            <p class="mt-2 text-[11px] text-muted">
+              做到咩先算符合要求？
+            </p>
+            <p class="mt-1 text-xs">
+              CTA 正確 + Navigation 正確
+            </p>
+          </div>
+
+        </div>
+
+
+        <div
+          class="
+            mt-5
+            border-t
+            border-ai/20
+            pt-4
+            flex
+            items-start
+            gap-4
+          "
+        >
+
+          <span
+            class="
+              px-3 py-2
+              bg-digitalGreen
+              text-white
+              rounded-lg
+              text-[11px]
+              font-semibold
+            "
+          >
+            IMPORTANT
+          </span>
+
+
+          <p class="text-xs text-muted leading-5">
+
+            呢啲 Context 係用已 Approved 嘅設計
+            做 Design QA Reference。
+            今次唔係重新定義 UX。
+
+            如果任何資料不足，
+            AI 應該標示
+
+            <strong class="text-black">
+              Missing Context｜缺少資料
+            </strong>
+
+            ，並向 Designer 提出最多 3 條
+            最重要嘅補充問題，
+            唔好自行估。
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 04 — AI LOOP
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      dot-grid
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        04 · Beginner AI Loop
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        每一個 UAT Task，
+        都可以用同一個 AI Loop
+      </h2>
+
+
+      <div
+        class="
+          mt-12
+          grid
+          grid-cols-5
+          gap-3
+        "
+      >
+
+        <div
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            p-5
+            shadow-soft
+          "
+        >
+
+          <span class="text-ai text-sm font-semibold">
+            01
+          </span>
+
+          <h3 class="mt-3 text-xl font-semibold">
+            GIVE
+          </h3>
+
+          <p class="mt-3 text-sm text-muted">
+            提供正確同已 Approved 嘅 Context。
+          </p>
+
+        </div>
+
+
+        <div
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            p-5
+            shadow-soft
+          "
+        >
+
+          <span class="text-ai text-sm font-semibold">
+            02
+          </span>
+
+          <h3 class="mt-3 text-xl font-semibold">
+            ASK
+          </h3>
+
+          <p class="mt-3 text-sm text-muted">
+            一次只要求 AI 做一個清楚嘅 UAT Job。
+          </p>
+
+        </div>
+
+
+        <div
+          class="
+            bg-aiSoft
+            border border-ai/20
+            rounded-3xl
+            p-5
+            shadow-soft
+          "
+        >
+
+          <span class="text-ai text-sm font-semibold">
+            03
+          </span>
+
+          <h3 class="mt-3 text-xl font-semibold">
+            AI WORK
+          </h3>
+
+          <p class="mt-3 text-sm text-muted">
+            AI 幫你整理、比較、
+            Draft、Recall 同 Summarise。
+          </p>
+
+        </div>
+
+
+        <div
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            p-5
+            shadow-soft
+          "
+        >
+
+          <span class="text-ai text-sm font-semibold">
+            04
+          </span>
+
+          <h3 class="mt-3 text-xl font-semibold">
+            REVIEW
+          </h3>
+
+          <p class="mt-3 text-sm text-muted">
+            Designer 檢查 AI Output
+            同 Approved Context。
+          </p>
+
+        </div>
+
+
+        <div
+          class="
+            bg-teal
+            text-white
+            rounded-3xl
+            p-5
+            shadow-soft
+          "
+        >
+
+          <span class="text-haseGreen text-sm font-semibold">
+            05
+          </span>
+
+          <h3 class="mt-3 text-xl font-semibold">
+            DECIDE
+          </h3>
+
+          <p class="mt-3 text-sm text-white/75">
+            最終判斷由 Designer 負責。
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="
+          mt-9
+          rounded-2xl
+          bg-white
+          border border-line
+          p-6
+        "
+      >
+
+        <p class="text-sm text-muted">
+          AI Beginner Rule
+        </p>
+
+        <p class="mt-2 text-xl font-semibold">
+          One Prompt = One Clear UAT Job
+        </p>
+
+        <p class="mt-3 text-sm text-muted">
+
+          避免一次叫 AI：
+          「幫我做晒成個 UAT。」
+
+          將工作拆成：
+
+          Prepare → Compare → Validate →
+          Document → Retest → Summarise。
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 05 — JTBD → PROMPT
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        05 · Designer JTBD → Prompt
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        將 Designer 嘅 Job，
+        轉成 AI 明白嘅 Prompt
+      </h2>
+
+
+      <div
+        class="
+          mt-10
+          grid
+          grid-cols-[.85fr_1.15fr]
+          gap-6
+        "
+      >
+
+        <div
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <p class="text-sm text-muted">
+            Designer 想完成嘅 Job
+          </p>
+
+          <p
+            class="
+              mt-4
+              text-2xl
+              font-semibold
+              leading-snug
+            "
+          >
+
+            「幫我檢查 Card Details
+            嘅 Testing Build
+            有冇跟 Approved Design。」
+
+          </p>
+
+
+          <div
+            class="
+              mt-7
+              border-t
+              border-line
+              pt-5
+            "
+          >
+
+            <p class="text-xs font-semibold text-muted">
+              先拆成 5 個 Prompt 部分
+            </p>
+
+
+            <div class="mt-4 space-y-3 text-sm">
+
+              <p>
+                <strong class="text-ai">01</strong>
+                &nbsp; Context｜背景
+              </p>
+
+              <p>
+                <strong class="text-ai">02</strong>
+                &nbsp; Task｜AI 要做咩
+              </p>
+
+              <p>
+                <strong class="text-ai">03</strong>
+                &nbsp; Reference｜使用邊啲 Approved Source
+              </p>
+
+              <p>
+                <strong class="text-ai">04</strong>
+                &nbsp; Output｜想 AI 點樣回答
+              </p>
+
+              <p>
+                <strong class="text-ai">05</strong>
+                &nbsp; Guardrail｜AI 唔可以做咩
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="prompt-box">
+
+          <div class="flex items-center">
+
+            <div class="prompt-label">
+              PROMPT
+            </div>
+
+            <div class="prompt-meta">
+              Prompt 範例
+            </div>
+
+          </div>
+
+
+          <div class="prompt-copy">
+
+            <p>
+              你而家協助一位 UX/UI Designer
+              進行 Designer UAT / Design QA。
+            </p>
+
+
+            <p class="mt-3">
+
+              <strong class="text-haseGreen">
+                Context｜背景：
+              </strong>
+
+              <br>
+
+              呢個係 Credit Card Apply Journey
+              入面已經 Approved 嘅
+              Card Details Screen。
+
+            </p>
+
+
+            <p class="mt-3">
+
+              <strong class="text-haseGreen">
+                Task｜任務：
+              </strong>
+
+              <br>
+
+              比較 Testing Build
+              同 Approved Figma。
+
+            </p>
+
+
+            <p class="mt-3">
+
+              <strong class="text-haseGreen">
+                Reference｜參考資料：
+              </strong>
+
+              <br>
+
+              只使用我提供嘅
+              Approved Figma、
+              Acceptance Criteria｜驗收準則
+              同 Design System Rule。
+
+            </p>
+
+
+            <p class="mt-3">
+
+              <strong class="text-haseGreen">
+                Output｜輸出：
+              </strong>
+
+              <br>
+
+              按類別列出可以直接觀察到嘅
+              Potential Differences。
+
+            </p>
+
+
+            <p class="mt-3">
+
+              <strong class="text-haseGreen">
+                Guardrail｜限制：
+              </strong>
+
+              <br>
+
+              唔好重新設計 UX；
+              唔好直接將 Difference 定義成 Defect。
+
+              如果資料不足，
+              先標示
+              Missing Context｜缺少資料，
+
+              並向我提出最多 3 條
+              最重要嘅補充問題。
+
+              唔好自行估。
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 06 — PREPARE
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        06 · Step 1 — Prepare
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        先俾 AI 正確 Context，
+        再開始檢查 Build
+      </h2>
+
+
+      <div
+        class="
+          mt-9
+          grid
+          grid-cols-2
+          gap-6
+        "
+      >
+
+        <div
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <p class="text-sm font-semibold">
+            Designer 要俾 AI 嘅資料
+          </p>
+
+
+          <div class="mt-5 flex flex-wrap gap-2">
+
+            <span class="px-3 py-2 bg-surface rounded-xl text-sm">
+              Product / Feature Requirement
+            </span>
+
+            <span class="px-3 py-2 bg-surface rounded-xl text-sm">
+              Acceptance Criteria｜驗收準則
+            </span>
+
+            <span class="px-3 py-2 bg-surface rounded-xl text-sm">
+              Approved Figma
+            </span>
+
+            <span class="px-3 py-2 bg-surface rounded-xl text-sm">
+              Design System
+            </span>
+
+            <span class="px-3 py-2 bg-surface rounded-xl text-sm">
+              Testing Scope
+            </span>
+
+            <span class="px-3 py-2 bg-surface rounded-xl text-sm">
+              Approved Journey
+            </span>
+
+          </div>
+
+
+          <div
+            class="
+              mt-7
+              bg-aiSoft
+              border border-ai/20
+              rounded-2xl
+              p-5
+            "
+          >
+
+            <p class="text-sm text-ai font-semibold">
+              Acceptance Criteria｜驗收準則係咩？
+            </p>
+
+            <p class="mt-3 text-sm">
+
+              <strong>
+                Product / Feature Requirement
+              </strong>
+
+              = 今次需要 Build 咩功能。
+
+            </p>
+
+            <p class="mt-2 text-sm">
+
+              <strong>
+                Acceptance Criteria｜驗收準則
+              </strong>
+
+              = 要符合咩條件，
+              呢個功能先算完成。
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="prompt-box">
+
+          <div class="flex items-center">
+
+            <div class="prompt-label">
+              PROMPT
+            </div>
+
+            <div class="prompt-meta">
+              建立 Design QA Checklist
+            </div>
+
+          </div>
+
+
+          <div class="prompt-copy">
+
+            請將我提供嘅
+            Product / Feature Requirement、
+            Acceptance Criteria｜驗收準則、
+            Approved Figma、
+            Design System、
+            Testing Scope
+            同 Approved Journey，
+
+            <br><br>
+
+            整理成一份
+            Screen-by-Screen
+            Design QA Checklist。
+
+            <br><br>
+
+            每個 Screen 請包括：
+
+            Purpose、Entry、Exit、
+            Screen Connection、
+            Expected User Action、
+            Expected System Behaviour、
+            UI Component、Content、State、
+            Responsive Behaviour
+            同相關 Acceptance Criteria｜驗收準則。
+
+            <br><br>
+
+            唔好自行建立新嘅 UX Requirement。
+
+            <br><br>
+
+            如果任何資料不足，
+            請標示
+
+            <strong>
+              Missing Context｜缺少資料
+            </strong>
+
+            ，並向我提出最多 3 條
+            最重要嘅補充問題。
+
+            唔好自行估。
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 07 — COMPARE
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-16
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        07 · Step 2 — Compare
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        Prompt AI 比較
+        Approved Design 同 Testing Build
+      </h2>
+
+
+      <div
+        class="
+          mt-7
+          grid
+          grid-cols-2
+          gap-5
+        "
+      >
+
+        <figure
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            overflow-hidden
+          "
+        >
+
+          <div class="px-5 py-4 border-b border-line">
+
+            <p class="text-xs text-muted">
+              EXPECTED
+            </p>
+
+            <h3 class="mt-1 font-semibold">
+              Approved Figma
+            </h3>
+
+          </div>
+
+
+          <div
+            class="
+              aspect-[16/6]
+              screenshot-placeholder
+              flex
+              items-center
+              justify-center
+              text-center
+              text-sm
+              p-8
+            "
+          >
+            尚未提供真實 Approved Figma Screenshot
+          </div>
+
+        </figure>
+
+
+        <figure
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            overflow-hidden
+          "
+        >
+
+          <div class="px-5 py-4 border-b border-line">
+
+            <p class="text-xs text-muted">
+              ACTUAL
+            </p>
+
+            <h3 class="mt-1 font-semibold">
+              Testing Build
+            </h3>
+
+          </div>
+
+
+          <div
+            class="
+              aspect-[16/6]
+              screenshot-placeholder
+              flex
+              items-center
+              justify-center
+              text-center
+              text-sm
+              p-8
+            "
+          >
+            尚未提供真實 Testing Environment Screenshot
+          </div>
+
+        </figure>
+
+      </div>
+
+
+      <div class="mt-5 prompt-box">
+
+        <div class="flex items-center">
+
+          <div class="prompt-label">
+            PROMPT
+          </div>
+
+          <div class="prompt-meta">
+            比較 Approved Design 同 Testing Build
+          </div>
+
+        </div>
+
+
+        <div class="prompt-copy">
+
+          比較 Testing Build
+          同 Approved Design。
+
+          <br><br>
+
+          請檢查：
+
+          Layout、Spacing、Typography、
+          Colour、Component、Content、
+          Alignment、Interaction、
+          Visible State
+          同 Responsive Behaviour。
+
+          <br><br>
+
+          只報告可以直接觀察到嘅 Difference。
+
+          每個 Finding 請提供：
+
+          Category、
+          Approved Expectation、
+          Actual Observation
+          同 Evidence。
+
+          <br><br>
+
+          唔好假設 Difference 就係 Defect。
+
+          唔好重新設計 Screen。
+
+          <br><br>
+
+          如果無足夠 Approved Reference
+          去判斷某一項，
+
+          請標示
+          Missing Context｜缺少資料，
+
+          並向我提出最多 3 條
+          最重要嘅補充問題。
+
+          唔好估。
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 08 — VALIDATE
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        08 · Step 3 — Validate
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+
+        AI 發現 Difference，
+
+        <span class="text-muted">
+          Designer 再確認係咪真正 Issue
+        </span>
+
+      </h2>
+
+
+      <div
+        class="
+          mt-9
+          grid
+          grid-cols-[1fr_auto_1fr]
+          gap-5
+          items-center
+        "
+      >
+
+        <div
+          class="
+            bg-aiSoft
+            border border-ai/20
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <p class="text-ai text-sm font-semibold">
+            AI 提出
+          </p>
+
+          <h3 class="mt-3 text-xl font-semibold">
+            Potential Finding｜待確認問題
+          </h3>
+
+          <p class="mt-4 text-sm text-muted leading-6">
+
+            Testing Build 嘅 Primary CTA
+            高度似乎同 Approved Button Component
+            有差異。
+
+          </p>
+
+        </div>
+
+
+        <div class="text-3xl text-muted">
+          →
+        </div>
+
+
+        <div
+          class="
+            bg-white
+            border-2
+            border-teal
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <p class="text-sm font-semibold text-teal">
+            Designer Review / Decide
+          </p>
+
+
+          <div class="mt-5 space-y-4 text-sm">
+
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-danger"></span>
+              <span>Confirmed Implementation Issue</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-success"></span>
+              <span>Approved / Intentional Difference</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-neutral"></span>
+              <span>AI False Positive / No Action</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-warning"></span>
+              <span>Evidence 不足，需要更多 Context</span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="mt-6 prompt-box">
+
+        <div class="flex items-center">
+
+          <div class="prompt-label">
+            PROMPT
+          </div>
+
+          <div class="prompt-meta">
+            確認 Potential Finding
+          </div>
+
+        </div>
+
+
+        <div class="prompt-copy">
+
+          根據我提供嘅
+          Approved Figma、
+          Acceptance Criteria｜驗收準則
+          同 Design System Rule，
+
+          Review 呢個 Potential Finding。
+
+          <br><br>
+
+          請分類為：
+
+          <br>
+
+          1. Likely Implementation Mismatch
+          ｜可能係 Implementation 問題
+
+          <br>
+
+          2. Approved / Intentional Difference
+          ｜已 Approved 嘅差異
+
+          <br>
+
+          3. Insufficient Evidence
+          ｜Evidence 不足
+
+          <br><br>
+
+          請指出邊一份 Approved Source
+          支持你嘅分類。
+
+          <br><br>
+
+          如果 Evidence 或 Context 不足，
+
+          請標示
+          Missing Context｜缺少資料，
+
+          並向我提出最多 3 條
+          最重要嘅補充問題。
+
+          唔好估。
+
+          <br><br>
+
+          <strong>
+            唔好代替 Designer
+            作最終 Defect Decision。
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 09 — DOCUMENT
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-16
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        09 · Step 4 — Document
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        將已確認嘅 Finding
+        轉成 Jira-ready Design QA Defect
+      </h2>
+
+
+      <div
+        class="
+          mt-8
+          grid
+          grid-cols-[.8fr_1.2fr]
+          gap-6
+        "
+      >
+
+        <div
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <p class="text-sm font-semibold">
+            Designer 要俾 AI
+          </p>
+
+
+          <div class="mt-5 space-y-2 text-sm">
+
+            <p>已確認嘅 Finding</p>
+
+            <p>Screenshot / Evidence</p>
+
+            <p>Screen / Location</p>
+
+            <p>Expected Result</p>
+
+            <p>Actual Result</p>
+
+            <p>Acceptance Criteria｜驗收準則</p>
+
+            <p>Approved Figma Reference</p>
+
+            <p>Designer 判斷嘅 UX Impact</p>
+
+          </div>
+
+        </div>
+
+
+        <div class="prompt-box">
+
+          <div class="flex items-center">
+
+            <div class="prompt-label">
+              PROMPT
+            </div>
+
+            <div class="prompt-meta">
+              Draft Jira Defect
+            </div>
+
+          </div>
+
+
+          <div class="prompt-copy">
+
+            將以下已經由 Designer 確認嘅
+            Design QA Finding，
+
+            整理成 Jira-ready Defect Draft。
+
+            <br><br>
+
+            使用：
+
+            Title、
+            Environment、
+            Screen / Location、
+            Steps to Reproduce、
+            Actual Result、
+            Expected Result、
+            Acceptance Criteria｜驗收準則、
+            Approved Figma Reference、
+            Evidence
+            同 UX Impact。
+
+            <br><br>
+
+            唔好自行推測 Technical Root Cause。
+
+            唔好改變 Designer
+            已確認嘅 Priority。
+
+            <br><br>
+
+            如果 Defect Draft
+            所需資料不足，
+
+            請標示
+            Missing Context｜缺少資料，
+
+            並向我提出最多 3 條
+            最重要嘅補充問題。
+
+            唔好自行補寫或估。
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="
+          mt-5
+          bg-white
+          border border-line
+          rounded-3xl
+          overflow-hidden
+        "
+      >
+
+        <div
+          class="
+            px-5 py-3
+            border-b border-line
+            flex
+            justify-between
+          "
+        >
+
+          <div>
+
+            <p class="text-xs text-muted">
+              HANDOFF EXAMPLE
+            </p>
+
+            <h3 class="mt-1 font-semibold">
+              AI Draft → Jira Defect
+            </h3>
+
+          </div>
+
+
+          <span class="text-xs text-muted">
+            尚未提供真實 Jira Screenshot
+          </span>
+
+        </div>
+
+
+        <div
+          class="
+            h-[115px]
+            screenshot-placeholder
+            flex
+            items-center
+            justify-center
+            text-sm
+          "
+        >
+          建議之後放入真實 Jira Create / Edit Issue Screenshot
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 10 — RETEST
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        10 · Step 5 — Retest
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        用 AI 幫你 Recall 原本 Context，
+        再 Retest 最新 Build
+      </h2>
+
+
+      <div
+        class="
+          mt-9
+          grid
+          grid-cols-[1fr_auto_1fr]
+          gap-5
+          items-center
+        "
+      >
+
+        <div
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <span class="text-xs text-muted">
+            Original Issue Context
+          </span>
+
+
+          <div class="mt-5 space-y-3">
+
+            <p>Original Defect</p>
+            <p>Previous Evidence</p>
+            <p>Expected Result</p>
+            <p>Acceptance Criteria｜驗收準則</p>
+            <p>Approved Figma</p>
+
+          </div>
+
+        </div>
+
+
+        <span class="text-4xl text-ai">
+          →
+        </span>
+
+
+        <div
+          class="
+            bg-aiSoft
+            border border-ai/20
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <span class="text-xs text-ai">
+            Updated Build
+          </span>
+
+
+          <div class="mt-5 space-y-4">
+
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-success"></span>
+              <span>Resolved｜已修正</span>
+            </div>
+
+
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-warning"></span>
+              <span>Partially Resolved｜部分修正</span>
+            </div>
+
+
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-danger"></span>
+              <span>Still Exists｜問題仍然存在</span>
+            </div>
+
+
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-warning"></span>
+              <span>Possible Regression｜可能有相關 Regression</span>
+            </div>
+
+          </div>
+
+
+          <div
+            class="
+              mt-6
+              inline-flex
+              px-4 py-2
+              bg-teal
+              text-white
+              rounded-xl
+              text-sm
+              font-semibold
+            "
+          >
+            Designer Decide → Pass / Reopen
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="mt-6 prompt-box">
+
+        <div class="flex items-center">
+
+          <div class="prompt-label">
+            PROMPT
+          </div>
+
+          <div class="prompt-meta">
+            Retest Fix
+          </div>
+
+        </div>
+
+
+        <div class="prompt-copy">
+
+          比較原本已確認嘅
+          Design QA Issue
+          同最新 Updated Build。
+
+          <br><br>
+
+          請整理：
+
+          Original Issue、
+          Expected Result、
+          Updated Build Observation、
+          What Changed
+          同 Directly Related Regression Risk。
+
+          <br><br>
+
+          將目前狀況分類為：
+
+          Resolved、
+          Partially Resolved、
+          Still Exists
+          或 Possible Regression。
+
+          <br><br>
+
+          如果原本 Expected Result、
+          Approved Reference
+          或 Updated Build Evidence 不足，
+
+          請標示
+          Missing Context｜缺少資料，
+
+          並向我提出最多 3 條
+          最重要嘅補充問題。
+
+          唔好估。
+
+          <br><br>
+
+          <strong>
+            唔好代替 Designer
+            決定 Pass / Reopen。
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 11 — SUMMARY
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        11 · Step 6 — Summarise
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        用 AI 整理已經由 Designer 確認嘅
+        Design QA Results
+      </h2>
+
+
+      <div
+        class="
+          mt-9
+          grid
+          grid-cols-3
+          gap-4
+        "
+      >
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-success"></span>
+            <h3 class="font-semibold">Passed｜已通過</h3>
+          </div>
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-danger"></span>
+            <h3 class="font-semibold">Reopened｜重新打開</h3>
+          </div>
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-warning"></span>
+            <h3 class="font-semibold">Outstanding｜仍未處理</h3>
+          </div>
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-neutral"></span>
+            <h3 class="font-semibold">
+              Approved Exceptions｜已批准例外
+            </h3>
+          </div>
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-warning"></span>
+            <h3 class="font-semibold">
+              Known UX Risks｜已知 UX Risk
+            </h3>
+          </div>
+        </div>
+
+
+        <div
+          class="
+            bg-teal
+            border border-teal
+            rounded-2xl
+            p-5
+            text-white
+          "
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-haseGreen"></span>
+            <h3 class="font-semibold">
+              Decision Required｜需要 Designer 決定
+            </h3>
+          </div>
+        </div>
+
+      </div>
+
+
+      <div class="mt-6 prompt-box">
+
+        <div class="flex items-center">
+
+          <div class="prompt-label">
+            PROMPT
+          </div>
+
+          <div class="prompt-meta">
+            Design QA Summary
+          </div>
+
+        </div>
+
+
+        <div class="prompt-copy">
+
+          只使用以下已經由 Designer
+          確認嘅 Design QA Results 作 Summary。
+
+          <br><br>
+
+          請分成：
+
+          Passed、
+          Reopened、
+          Outstanding、
+          Approved Exceptions、
+          Known UX Risks
+          同 Decisions Required。
+
+          <br><br>
+
+          唔好自行加入未經確認嘅 Finding。
+
+          <br><br>
+
+          如果某項 Result 狀態唔清楚，
+
+          請標示
+          Missing Context｜缺少資料，
+
+          並向我提出最多 3 條
+          最重要嘅補充問題。
+
+          唔好估。
+
+          <br><br>
+
+          唔好將 Design QA Sign-off
+          解讀成整個 Product Release Approval。
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 12 — CREDIT CARD JOURNEY AI LOOP
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-12
+      pt-28 pb-16
+    "
+  >
+
+    <div
+      class="
+        max-w-[1500px]
+        mx-auto
+        w-full
+      "
+    >
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        12 · 實際 Journey AI Loop
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        點樣 Prompt AI
+        一步一步檢查
+        Credit Card Apply Journey？
+      </h2>
+
+
+      <p
+        class="
+          mt-3
+          text-base
+          text-muted
+          max-w-5xl
+        "
+      >
+
+        唔好一次叫 AI
+        「幫我做完整條 Journey UAT」。
+
+        將 Journey 拆成 Screen，
+        用同一個 AI Loop 逐步檢查：
+
+        Prepare → Compare → Validate →
+        Document → Continue。
+
+      </p>
+
+
+      <div class="mt-6">
+
+        <p class="text-xs text-muted font-semibold">
+          APPROVED JOURNEY
+        </p>
+
+
+        <div
+          class="
+            mt-3
+            flex
+            items-center
+            gap-2
+          "
+        >
+
+          <span class="px-4 py-3 bg-white border border-line rounded-xl text-sm font-semibold">
+            01 Card Overview
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span class="px-4 py-3 bg-white border border-line rounded-xl text-sm font-semibold">
+            02 Card Details
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span class="px-4 py-3 bg-white border border-line rounded-xl text-sm font-semibold">
+            03 Eligibility
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span class="px-4 py-3 bg-white border border-line rounded-xl text-sm font-semibold">
+            04 Application
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span class="px-4 py-3 bg-white border border-line rounded-xl text-sm font-semibold">
+            05 Confirmation
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="
+          mt-6
+          grid
+          grid-cols-5
+          gap-3
+        "
+      >
+
+        <div class="bg-white border border-line rounded-2xl p-4">
+
+          <span class="text-ai text-xs font-semibold">
+            01 · GIVE
+          </span>
+
+          <h3 class="mt-2 font-semibold">
+            先俾 Journey Context
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            Approved Journey、
+            Screen List、
+            Product / Feature Requirement、
+            Acceptance Criteria｜驗收準則、
+            Approved Figma
+            同 Design System。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-4">
+
+          <span class="text-ai text-xs font-semibold">
+            02 · ASK
+          </span>
+
+          <h3 class="mt-2 font-semibold">
+            一次只 Check 一個 Screen
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            例如先 Check
+            Card Overview，
+
+            完成後再去
+            Card Details。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-aiSoft border border-ai/20 rounded-2xl p-4">
+
+          <span class="text-ai text-xs font-semibold">
+            03 · AI WORK
+          </span>
+
+          <h3 class="mt-2 font-semibold">
+            Compare + Detect
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            比較 Approved Design
+            同 Testing Build，
+
+            列出
+            Potential Differences。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-4">
+
+          <span class="text-ai text-xs font-semibold">
+            04 · REVIEW
+          </span>
+
+          <h3 class="mt-2 font-semibold">
+            Designer Validate
+          </h3>
+
+          <p class="mt-2 text-xs text-muted leading-5">
+
+            確認 Real Issue、
+            Approved Change、
+            AI False Positive
+            或 Missing Context。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-teal text-white rounded-2xl p-4">
+
+          <span class="text-haseGreen text-xs font-semibold">
+            05 · DECIDE
+          </span>
+
+          <h3 class="mt-2 font-semibold">
+            Designer 決定下一步
+          </h3>
+
+          <p class="mt-2 text-xs text-white/75 leading-5">
+
+            Confirm Issue
+            → Draft Defect。
+
+            No Issue
+            → Continue 下一個 Screen。
+
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="mt-5 prompt-box">
+
+        <div class="flex items-center">
+
+          <div class="prompt-label">
+            PROMPT
+          </div>
+
+          <div class="prompt-meta">
+            Journey 第一個 Screen 示範
+          </div>
+
+        </div>
+
+
+        <div class="prompt-copy">
+
+          你而家協助我進行
+          Credit Card Apply Journey
+          嘅 Designer UAT / Design QA。
+
+          <br><br>
+
+          Approved Journey 係：
+
+          <br>
+
+          Card Overview →
+          Card Details →
+          Eligibility →
+          Application →
+          Confirmation。
+
+          <br><br>
+
+          今次只檢查
+
+          <strong>
+            Card Overview
+          </strong>。
+
+          <br><br>
+
+          請根據我提供嘅
+          Approved Figma、
+          Product / Feature Requirement、
+          Acceptance Criteria｜驗收準則
+          同 Design System，
+
+          比較 Card Overview
+          嘅 Testing Build。
+
+          <br><br>
+
+          請檢查：
+
+          Layout、
+          Product Card、
+          Content、
+          CTA、
+          Component、
+          State、
+          Responsive Behaviour
+          同 Card Overview → Card Details
+          嘅 Screen Connection。
+
+          <br><br>
+
+          Output 請包括：
+
+          Screen →
+          Potential Difference →
+          Approved Expectation →
+          Actual Observation →
+          Evidence →
+          Needs Designer Review。
+
+          <br><br>
+
+          唔好重新設計 UX。
+
+          唔好直接將 Difference
+          當成 Defect。
+
+          如果資料不足，
+
+          請標示
+
+          <strong>
+            Missing Context｜缺少資料
+          </strong>
+
+          ，並向我提出最多 3 條
+          最重要嘅補充問題。
+
+          唔好估。
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="
+          mt-4
+          bg-aiSoft
+          border border-ai/20
+          rounded-2xl
+          p-4
+          flex
+          items-center
+          justify-between
+          gap-6
+        "
+      >
+
+        <div>
+
+          <p class="font-semibold">
+            完成 Card Overview 之後點做？
+          </p>
+
+          <p class="mt-1 text-sm text-muted">
+
+            Designer Review AI Output →
+            處理 Confirmed Finding →
+
+            再用同一個 Prompt Pattern
+            去下一個 Screen。
+
+          </p>
+
+        </div>
+
+
+        <div
+          class="
+            text-sm
+            font-semibold
+            text-ai
+            whitespace-nowrap
+          "
+        >
+
+          Overview
+          → Details
+          → Eligibility
+          → Application
+          → Confirmation
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 13 — AI TOOL SETUP
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-16
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        13 · AI Tool Setup
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        根據 UAT Job 揀 Tool，
+        唔係見到 AI Tool 就全部用
+      </h2>
+
+
+      <div
+        class="
+          mt-5
+          bg-aiSoft
+          border border-ai/20
+          rounded-2xl
+          p-5
+        "
+      >
+
+        <div
+          class="
+            grid
+            grid-cols-[auto_1fr]
+            gap-4
+            items-start
+          "
+        >
+
+          <span
+            class="
+              px-3 py-2
+              bg-digitalGreen
+              text-white
+              rounded-lg
+              text-xs
+              font-semibold
+            "
+          >
+            AI BEGINNER NOTE
+          </span>
+
+
+          <div>
+
+            <h3 class="font-semibold">
+              Multimodal AI 係咩？
+            </h3>
+
+            <p class="mt-2 text-sm text-muted leading-6">
+
+              Multimodal AI 即係 AI
+              唔只可以理解文字，
+
+              仲可以同時理解多種 Input，
+              例如 Screenshot、Image、
+              Document 同文字 Context。
+
+            </p>
+
+            <p class="mt-2 text-sm text-muted leading-6">
+
+              喺 Designer UAT 入面，
+
+              你可以提供：
+
+              <strong class="text-black">
+
+                Approved Figma Screenshot +
+                Testing Build Screenshot +
+                Product / Feature Requirement +
+                Acceptance Criteria｜驗收準則
+
+              </strong>
+
+              ，再叫 AI 協助做第一輪 Compare。
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="
+            mt-4
+            flex
+            flex-wrap
+            items-center
+            gap-2
+            text-sm
+          "
+        >
+
+          <span class="px-3 py-2 bg-white rounded-lg">
+            Text
+          </span>
+
+          <span class="text-muted">+</span>
+
+          <span class="px-3 py-2 bg-white rounded-lg">
+            Screenshot
+          </span>
+
+          <span class="text-muted">+</span>
+
+          <span class="px-3 py-2 bg-white rounded-lg">
+            Image
+          </span>
+
+          <span class="text-muted">+</span>
+
+          <span class="px-3 py-2 bg-white rounded-lg">
+            Document
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span
+            class="
+              px-3 py-2
+              bg-teal
+              text-white
+              rounded-lg
+              font-semibold
+            "
+          >
+            Multimodal AI
+          </span>
+
+        </div>
+
+
+        <p class="mt-3 text-xs text-muted">
+
+          AI 睇到 Difference
+          ≠ 已確認 Defect。
+
+          最終仍然由 Designer
+          Review 同 Decide。
+
+        </p>
+
+      </div>
+
+
+      <div
+        class="
+          mt-5
+          overflow-hidden
+          rounded-3xl
+          border border-line
+          bg-white
+        "
+      >
+
+        <div
+          class="
+            grid
+            grid-cols-4
+            bg-surface
+            px-5 py-3
+            text-sm
+            font-semibold
+          "
+        >
+
+          <div>Designer 要完成嘅 Job</div>
+          <div>Tool Direction</div>
+          <div>AI 幫手做咩</div>
+          <div>預期 Output</div>
+
+        </div>
+
+
+        <div class="grid grid-cols-4 px-5 py-3 border-t border-line text-sm">
+
+          <div>
+            整理今次要檢查嘅 Context
+          </div>
+
+          <div>
+            GPT / Claude / Gemini
+          </div>
+
+          <div>
+            Organise Approved Context
+          </div>
+
+          <div>
+            Design QA Checklist
+          </div>
+
+        </div>
+
+
+        <div class="grid grid-cols-4 px-5 py-3 border-t border-line text-sm">
+
+          <div>
+            比較 Approved Design 同 Testing Build
+          </div>
+
+          <div>
+
+            <strong>
+              Multimodal AI + Figma
+            </strong>
+
+            <p class="mt-1 text-xs text-muted">
+
+              AI 可同時理解文字
+              同 Design / Build Screenshot
+
+            </p>
+
+          </div>
+
+          <div>
+            Compare Screens
+          </div>
+
+          <div>
+            Potential Differences
+          </div>
+
+        </div>
+
+
+        <div class="grid grid-cols-4 px-5 py-3 border-t border-line text-sm">
+
+          <div>
+            協助檢查 Potential Finding
+          </div>
+
+          <div>
+            AI + Approved Context
+          </div>
+
+          <div>
+            Classify + Surface Evidence
+          </div>
+
+          <div>
+            Structured Finding
+          </div>
+
+        </div>
+
+
+        <div class="grid grid-cols-4 px-5 py-3 border-t border-line text-sm">
+
+          <div>
+            準備 Defect Documentation
+          </div>
+
+          <div>
+            AI + Jira / Rovo
+          </div>
+
+          <div>
+            Draft Defect
+          </div>
+
+          <div>
+            Jira-ready Defect
+          </div>
+
+        </div>
+
+
+        <div class="grid grid-cols-4 px-5 py-3 border-t border-line text-sm">
+
+          <div>
+            減少手動 Copy / Paste Design Context
+          </div>
+
+          <div>
+            Figma MCP
+          </div>
+
+          <div>
+            Retrieve Design Context
+          </div>
+
+          <div>
+            Connected Context
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="
+          mt-4
+          bg-surface
+          rounded-2xl
+          p-4
+          text-sm
+        "
+      >
+
+        <strong>
+          AI Beginner 建議：
+        </strong>
+
+        <span class="text-muted">
+
+          先學識手動提供正確 Context
+          同寫清楚 Prompt，
+
+          再逐步考慮
+          Connector / MCP / Agent Workflow。
+
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 14 — REAL AI TOOL
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        14 · 實際 AI 操作示範
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        實際喺 AI Tool 入面應該點做？
+      </h2>
+
+
+      <div
+        class="
+          mt-8
+          grid
+          grid-cols-[1.15fr_.85fr]
+          gap-6
+        "
+      >
+
+        <div
+          class="
+            tool-shot
+            border border-line
+            rounded-3xl
+            p-6
+          "
+        >
+
+          <div class="flex items-center justify-between">
+
+            <div>
+
+              <p class="text-xs text-muted">
+                REAL AI TOOL SCREEN
+              </p>
+
+              <h3 class="mt-2 text-xl font-semibold">
+                GPT / Claude / Gemini
+              </h3>
+
+            </div>
+
+
+            <span
+              class="
+                px-3 py-2
+                bg-surface
+                rounded-full
+                text-xs
+                text-muted
+              "
+            >
+              尚未提供 Screenshot
+            </span>
+
+          </div>
+
+
+          <div
+            class="
+              mt-5
+              min-h-[310px]
+              screenshot-placeholder
+              rounded-2xl
+              flex
+              items-center
+              justify-center
+              text-center
+              p-8
+            "
+          >
+
+            <div>
+
+              <strong>
+                建議之後放入真實 AI Tool Screenshot
+              </strong>
+
+              <p class="mt-4 text-sm">
+                最好同時見到：
+              </p>
+
+              <p class="mt-2 text-sm">
+
+                Uploaded Approved Design / Build Screenshot
+
+                <br>
+
+                + Prompt
+
+                <br>
+
+                + AI Output / Potential Finding
+
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="
+            bg-white
+            border border-line
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <p class="text-sm font-semibold">
+            Prompt 前快速檢查
+          </p>
+
+
+          <div class="mt-6 space-y-5 text-sm">
+
+            <div>
+
+              <span class="text-ai font-semibold">
+                01
+              </span>
+
+              <p class="mt-1">
+                我有冇提供正確同最新嘅 Approved Context？
+              </p>
+
+            </div>
+
+
+            <div>
+
+              <span class="text-ai font-semibold">
+                02
+              </span>
+
+              <p class="mt-1">
+                今次 Prompt 係咪只要求
+                AI 做一個清楚嘅 UAT Job？
+              </p>
+
+            </div>
+
+
+            <div>
+
+              <span class="text-ai font-semibold">
+                03
+              </span>
+
+              <p class="mt-1">
+                我有冇講清楚想 AI Output 咩格式？
+              </p>
+
+            </div>
+
+
+            <div>
+
+              <span class="text-ai font-semibold">
+                04
+              </span>
+
+              <p class="mt-1">
+                我有冇加入 Guardrails？
+              </p>
+
+            </div>
+
+
+            <div>
+
+              <span class="text-ai font-semibold">
+                05
+              </span>
+
+              <p class="mt-1">
+                AI Output 有冇經過 Designer Review？
+              </p>
+
+            </div>
+
+
+            <div>
+
+              <span class="text-ai font-semibold">
+                06
+              </span>
+
+              <p class="mt-1">
+                資料不足時，
+                AI 有冇停止估計並提出補充問題？
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div
+            class="
+              mt-7
+              bg-teal
+              text-white
+              rounded-2xl
+              p-4
+            "
+          >
+
+            <p class="text-xs text-haseGreen font-semibold">
+              DESIGNER DECIDE
+            </p>
+
+            <p class="mt-2 text-sm">
+
+              AI Output 只係 Assistance。
+              最後仍然由 Designer 判斷下一步。
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 15 — GUARDRAILS
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        15 · Prompt Guardrails
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+        每次 Prompt AI，
+        都要講清楚佢唔可以做咩
+      </h2>
+
+
+      <div
+        class="
+          mt-10
+          grid
+          grid-cols-3
+          gap-4
+        "
+      >
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <strong>
+            唔好重新設計 UX
+          </strong>
+
+          <p class="mt-2 text-sm text-muted">
+
+            今次只係檢查 Testing Build
+            有冇跟 Approved Design。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <strong>
+            唔好將 Difference 直接當成 Defect
+          </strong>
+
+          <p class="mt-2 text-sm text-muted">
+            AI 只可以先提出 Potential Finding。
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <strong>
+            資料不足唔好估
+          </strong>
+
+          <p class="mt-2 text-sm text-muted">
+
+            標示 Missing Context｜缺少資料，
+            並向 Designer 提出最重要嘅補充問題。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <strong>
+            只使用已 Approved Source
+          </strong>
+
+          <p class="mt-2 text-sm text-muted">
+
+            Product / Feature Requirement、
+            Acceptance Criteria｜驗收準則、
+            Approved Figma、Design System
+            同正確 Testing Build。
+
+          </p>
+
+        </div>
+
+
+        <div class="bg-white border border-line rounded-2xl p-5">
+
+          <strong>
+            唔好自行推測 Technical Root Cause
+          </strong>
+
+          <p class="mt-2 text-sm text-muted">
+
+            Technical 原因應交俾
+            Technical Owner 判斷。
+
+          </p>
+
+        </div>
+
+
+        <div
+          class="
+            bg-teal
+            border border-teal
+            rounded-2xl
+            p-5
+            text-white
+          "
+        >
+
+          <strong>
+            唔好代替 Designer 作最終決定
+          </strong>
+
+          <p class="mt-2 text-sm text-white/75">
+
+            Priority、Pass、Reopen
+            同 Design QA Sign-off
+            都係 Human Decision。
+
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="
+          mt-8
+          bg-black
+          text-white
+          rounded-2xl
+          p-6
+        "
+      >
+
+        <div class="prompt-label">
+          PROMPT
+        </div>
+
+
+        <p class="text-lg">
+
+          如果資料不足，
+
+          請先指出
+          Missing Context｜缺少資料，
+
+          並向我提出最多 3 條
+          最重要嘅補充問題。
+
+          在取得所需 Context 之前，
+          唔好自行推測或補完。
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 16 — HANDOFF
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+    "
+  >
+
+    <div class="max-w-7xl mx-auto w-full">
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        16 · Stakeholder Handoff
+      </p>
+
+
+      <h2
+        class="
+          mt-4
+          text-4xl
+          md:text-5xl
+          font-semibold
+        "
+      >
+
+        AI 幫你整理資料，
+
+        <span class="text-teal">
+          Designer 決定下一步交俾邊個
+        </span>
+
+      </h2>
+
+
+      <div class="mt-9 space-y-3">
+
+        <div
+          class="
+            grid
+            grid-cols-[1fr_auto_1fr]
+            gap-5
+            bg-white
+            border border-line
+            rounded-2xl
+            p-5
+            items-center
+          "
+        >
+
+          <div>
+
+            <strong>
+              Design / Implementation Issue
+            </strong>
+
+            <p class="text-sm text-muted mt-1">
+
+              Evidence +
+              Expected Result +
+              Actual Result +
+              UX Impact
+
+            </p>
+
+          </div>
+
+
+          <span class="text-ai text-2xl">
+            →
+          </span>
+
+
+          <div>
+
+            <strong>
+              Engineer / Delivery Team
+            </strong>
+
+            <p class="text-sm text-muted mt-1">
+              跟進 Implementation Fix
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="
+            grid
+            grid-cols-[1fr_auto_1fr]
+            gap-5
+            bg-white
+            border border-line
+            rounded-2xl
+            p-5
+            items-center
+          "
+        >
+
+          <div>
+
+            <strong>
+              Product / Feature Requirement
+              或 Acceptance Criteria｜驗收準則
+              唔清楚
+            </strong>
+
+            <p class="text-sm text-muted mt-1">
+
+              AI 可以幫你指出
+              Missing Context
+              同需要 Clarify 嘅問題。
+
+            </p>
+
+          </div>
+
+
+          <span class="text-ai text-2xl">
+            →
+          </span>
+
+
+          <div>
+
+            <strong>
+              Product Owner / Product Manager
+            </strong>
+
+            <p class="text-sm text-muted mt-1">
+
+              Requirement、
+              Acceptance Criteria
+              或 Business Decision Clarification
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="
+            grid
+            grid-cols-[1fr_auto_1fr]
+            gap-5
+            bg-white
+            border border-line
+            rounded-2xl
+            p-5
+            items-center
+          "
+        >
+
+          <div>
+
+            <strong>
+              Functional / Regression Issue
+            </strong>
+
+            <p class="text-sm text-muted mt-1">
+
+              Designer 記錄 Observed Problem，
+              但唔需要 Own 整個 Functional Testing。
+
+            </p>
+
+          </div>
+
+
+          <span class="text-ai text-2xl">
+            →
+          </span>
+
+
+          <div>
+
+            <strong>
+              QA / Tester
+            </strong>
+
+            <p class="text-sm text-muted mt-1">
+              Functional / Regression Validation
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="
+            grid
+            grid-cols-[1fr_auto_1fr]
+            gap-5
+            bg-white
+            border border-line
+            rounded-2xl
+            p-5
+            items-center
+          "
+        >
+
+          <div>
+
+            <strong>
+              Copy / Content Issue
+            </strong>
+
+            <p class="text-sm text-muted mt-1">
+
+              Copy 同 Approved Content
+              有差異或需要確認。
+
+            </p>
+
+          </div>
+
+
+          <span class="text-ai text-2xl">
+            →
+          </span>
+
+
+          <div>
+
+            <strong>
+              UX Writer / Content Owner
+            </strong>
+
+            <p class="text-sm text-muted mt-1">
+              確認 Approved Wording
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="
+          mt-6
+          bg-teal
+          text-white
+          rounded-2xl
+          p-5
+        "
+      >
+
+        <strong>
+          Designer Decision Rule：
+        </strong>
+
+        <span class="text-white/75">
+
+          AI 協助準備 Handoff；
+
+          Designer 判斷問題類型、
+          UX Impact 同下一個 Owner。
+
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       SLIDE 17 — FINAL WORKFLOW
+       WHITE THEME
+  ====================================================== -->
+
+  <section
+    class="
+      slide
+      px-8 md:px-16
+      pt-28 pb-20
+      bg-white
+      text-black
+    "
+  >
+
+    <div
+      class="
+        max-w-7xl
+        mx-auto
+        w-full
+        flex
+        flex-col
+        justify-center
+      "
+    >
+
+      <p
+        class="
+          text-ai
+          uppercase
+          text-xs
+          tracking-[0.16em]
+          font-semibold
+        "
+      >
+        17 · Full Beginner Workflow
+      </p>
+
+
+      <h2
+        class="
+          mt-5
+          text-4xl
+          md:text-6xl
+          font-semibold
+          tracking-[-0.04em]
+          max-w-6xl
+        "
+      >
+
+        由一個 UAT Pain Point，
+
+        <span class="text-muted">
+          一步一步去到 Designer Decision
+        </span>
+
+      </h2>
+
+
+      <!-- MAIN FLOW -->
+
+      <div
+        class="
+          mt-11
+          flex
+          flex-wrap
+          gap-3
+          items-center
+          text-sm
+        "
+      >
+
+        <span
+          class="
+            px-4 py-3
+            rounded-xl
+            bg-white
+            border border-line
+          "
+        >
+          發現 UAT Pain Point
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-xl
+            bg-white
+            border border-line
+          "
+        >
+          定義 Designer JTBD
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-xl
+            bg-aiSoft
+            border border-ai/20
+            text-ai
+            font-semibold
+          "
+        >
+          轉成 Prompt
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-xl
+            bg-white
+            border border-line
+          "
+        >
+          提供 Approved Context
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-xl
+            bg-aiSoft
+            border border-ai/20
+            text-ai
+          "
+        >
+          AI 處理重複工作
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-xl
+            bg-white
+            border border-line
+          "
+        >
+          Designer Review
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-xl
+            bg-teal
+            text-white
+            font-semibold
+          "
+        >
+          Designer Decide
+        </span>
+
+        <span class="text-muted">→</span>
+
+        <span
+          class="
+            px-4 py-3
+            rounded-xl
+            bg-white
+            border border-line
+          "
+        >
+          Stakeholder Handoff
+        </span>
+
+      </div>
+
+
+      <!-- AI VS HUMAN -->
+
+      <div
+        class="
+          mt-12
+          grid
+          grid-cols-2
+          gap-6
+        "
+      >
+
+        <div
+          class="
+            bg-aiSoft
+            border border-ai/20
+            rounded-3xl
+            p-7
+          "
+        >
+
+          <p class="text-ai font-semibold">
+            AI 負責協助
+          </p>
+
+
+          <p
+            class="
+              mt-4
+              text-xl
+              leading-relaxed
+              text-black
+            "
+          >
+
+            Retrieve →
+            Organise →
+            Compare →
+            Detect →
+            Draft →
+            Recall →
+            Summarise
+
+          </p>
+
+
+          <div
+            class="
+              mt-5
+              pt-4
+              border-t
+              border-ai/20
+            "
+          >
+
+            <p class="text-sm text-muted">
+
+              資料不足
+
+              <span class="text-ai font-semibold">
+                → Missing Context
+              </span>
+
+              → Ask Designer
+              → 唔好估
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="
+            bg-teal
+            border border-teal
+            rounded-3xl
+            p-7
+            text-white
+          "
+        >
+
+          <p class="text-haseGreen font-semibold">
+            Designer 負責判斷
+          </p>
+
+
+          <p
+            class="
+              mt-4
+              text-xl
+              leading-relaxed
+              text-white
+            "
+          >
+
+            Validate →
+            Judge UX Impact →
+            Prioritise →
+            Decide →
+            Handoff
+
+          </p>
+
+
+          <div
+            class="
+              mt-5
+              pt-4
+              border-t
+              border-white/20
+            "
+          >
+
+            <p class="text-sm text-white/75">
+
+              AI Output 只係 Assistance。
+
+              最終 Pass、Reopen、
+              Priority 同 Design QA Decision
+              由 Designer 負責。
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- FINAL MESSAGE -->
+
+      <div
+        class="
+          mt-12
+          border-t
+          border-divider
+          pt-8
+        "
+      >
+
+        <p
+          class="
+            text-2xl
+            md:text-3xl
+            font-medium
+            max-w-5xl
+          "
+        >
+
+          用 Prompt 將重複 UAT 工作交俾 AI 協助。
+
+          <span class="text-teal">
+            將 Design Judgement 留返俾 Designer。
+          </span>
+
+        </p>
+
+
+        <div
+          class="
+            mt-7
+            flex
+            items-center
+            gap-3
+            text-sm
+          "
+        >
+
+          <span class="px-3 py-2 rounded-lg border border-line">
+            GIVE
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span class="px-3 py-2 rounded-lg border border-line">
+            ASK
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span
+            class="
+              px-3 py-2
+              rounded-lg
+              bg-aiSoft
+              text-ai
+              border border-ai/20
+            "
+          >
+            AI WORK
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span class="px-3 py-2 rounded-lg border border-line">
+            REVIEW
+          </span>
+
+          <span class="text-muted">→</span>
+
+          <span
+            class="
+              px-3 py-2
+              rounded-lg
+              bg-teal
+              text-white
+              font-semibold
+            "
+          >
+            DECIDE
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       BOTTOM NAVIGATION
+  ====================================================== -->
+
+  <div
+    class="
+      fixed
+      bottom-0
+      left-0
+      right-0
+      z-[65]
+    "
+  >
+
+    <div class="w-full bg-divider h-[2px]">
+
+      <div
+        id="progressBar"
+        class="
+          bg-digitalGreen
+          h-[2px]
+          transition-all
+          duration-300
+        "
+        style="width:5.56%"
+      ></div>
+
+    </div>
+
+
+    <div
+      class="
+        px-6
+        md:px-10
+        py-3
+        flex
+        justify-between
+        items-center
+        bg-white/95
+        backdrop-blur
+      "
+    >
+
+      <div
+        class="
+          hidden
+          md:flex
+          gap-2
+          text-xs
+          text-muted
+          items-center
+        "
+      >
+
+        <span class="kbd">←</span>
+        <span class="kbd">→</span>
+        <span>Navigate</span>
+
+      </div>
+
+
+      <div class="flex gap-2 ml-auto">
+
+        <button
+          onclick="prevSlide()"
+          class="
+            px-4 py-2
+            rounded-xl
+            bg-white
+            border border-divider
+            hover:bg-surface
+            transition
+          "
+        >
+          ←
+        </button>
+
+
+        <button
+          onclick="nextSlide()"
+          class="
+            px-4 py-2
+            rounded-xl
+            bg-digitalGreen
+            text-white
+            hover:bg-darkGreen
+            transition
+          "
+        >
+          →
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       JAVASCRIPT
+  ====================================================== -->
+
+  <script>
+    const slides =
+      Array.from(
+        document.querySelectorAll(".slide")
+      );
+
+    const slideCounter =
+      document.getElementById(
+        "slideCounter"
+      );
+
+    const progressBar =
+      document.getElementById(
+        "progressBar"
+      );
+
+    let currentSlide = 0;
+
+
+    function renderSlide() {
+
+      slides.forEach(
+        (slide, index) => {
+
+          slide.classList.remove(
+            "active",
+            "fade-in"
+          );
+
+          if (
+            index === currentSlide
+          ) {
+
+            slide.classList.add(
+              "active",
+              "fade-in"
+            );
+
+          }
+
+        }
+      );
+
+
+      const current =
+        String(
+          currentSlide + 1
+        ).padStart(
+          2,
+          "0"
+        );
+
+
+      const total =
+        String(
+          slides.length
+        ).padStart(
+          2,
+          "0"
+        );
+
+
+      slideCounter.textContent =
+        `${current} / ${total}`;
+
+
+      const progress =
+        (
+          (
+            currentSlide + 1
+          )
+          /
+          slides.length
+        )
+        *
+        100;
+
+
+      progressBar.style.width =
+        `${progress}%`;
+
+    }
+
+
+    function nextSlide() {
+
+      if (
+        currentSlide
+        <
+        slides.length - 1
+      ) {
+
+        currentSlide++;
+
+        renderSlide();
+
+      }
+
+    }
+
+
+    function prevSlide() {
+
+      if (
+        currentSlide > 0
+      ) {
+
+        currentSlide--;
+
+        renderSlide();
+
+      }
+
+    }
+
+
+    document.addEventListener(
+
+      "keydown",
+
+      (event) => {
+
+        if (
+          event.key === "ArrowRight"
+          ||
+          event.key === "PageDown"
+          ||
+          event.key === " "
+        ) {
+
+          event.preventDefault();
+          nextSlide();
+
+        }
+
+
+        if (
+          event.key === "ArrowLeft"
+          ||
+          event.key === "PageUp"
+        ) {
+
+          event.preventDefault();
+          prevSlide();
+
+        }
+
+
+        if (
+          event.key === "Home"
+        ) {
+
+          currentSlide = 0;
+          renderSlide();
+
+        }
+
+
+        if (
+          event.key === "End"
+        ) {
+
+          currentSlide =
+            slides.length - 1;
+
+          renderSlide();
+
+        }
+
+      }
+
+    );
+
+
+    renderSlide();
+  </script>
+
+</body>
+
+</html>
